@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz Hanwha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: atelier technique, direct, sans fioritures
+   IDEA: l'étiquette produit collée sur le carton d'une caméra
+   PICTURE: la référence du modèle en très gros, la lettre visée en orange
+   COLOUR and TYPE: charte Infodip Sûreté, bleu marine #061761 + orange #DC642A, Share Tech / Open Sans
+   LAYOUT: une colonne, étiquette en haut, réponses dessous, fiche repliée en bas */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f9,#0a0f24);--ink:light-dark(#1f2a33,#e8eef6);--mute:light-dark(#5e6a74,#9aa8b6);
+--card:light-dark(#ffffff,#141a36);--line:light-dark(#d9dcea,#2a3157);--top:#061761;
+--or:#dc642a;--orsoft:light-dark(#fbe7dc,#3a2117);--ok:light-dark(#1f7a4a,#4cc486);--oksoft:light-dark(#dff2e7,#173325);
+--ko:light-dark(#b3261e,#ff7a70);--kosoft:light-dark(#f9dedc,#3a1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",Arial,sans-serif;overflow-x:clip}
+header{background:#061761;border-bottom:5px solid #dc642a;color:#f2f1ee;padding:20px max(5vw,16px) 22px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font:400 clamp(30px,6vw,44px)/1.05 "Share Tech",sans-serif;margin:0 0 4px;text-wrap:balance}
+h1 span{color:#dc642a}
+.sub{margin:0 0 16px;color:#c9d8ea;font-size:15px}
+.modes{display:flex;flex-wrap:wrap;gap:8px}
+.modes button{font:600 15px "Open Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;cursor:pointer}
+.modes button[aria-pressed=true]{background:#dc642a;border-color:#dc642a;color:#fff}
+main{padding:20px max(5vw,16px) 48px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;color:var(--mute);margin-bottom:8px}
+.bar b{color:var(--ink)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:18px}
+.prog i{display:block;height:100%;background:var(--or);width:0;transition:width .3s}
+.label{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 20px 16px;box-shadow:0 1px 0 var(--line),0 10px 24px -18px rgba(0,0,0,.5);position:relative}
+.label::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;border-radius:10px 0 0 10px;background:repeating-linear-gradient(#061761 0 2px,transparent 2px 5px);opacity:.2}
+.code{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:6px;font:400 clamp(54px,15vw,96px)/1 "Share Tech",sans-serif}
+.code .l{display:inline-grid;place-items:center;min-width:.82em;padding:4px 6px 2px;border-radius:8px;border:2px solid transparent}
+.code .hl{background:var(--orsoft);border-color:var(--or);color:var(--or)}
+.code .q{border:2px dashed var(--or);color:var(--or)}
+.code .tail{font-size:.42em;color:var(--mute);font-weight:600;letter-spacing:.02em}
+.pos{display:flex;justify-content:center;gap:6px;margin-top:6px;font-size:13px;color:var(--mute)}
+.note{text-align:right;font-size:13px;color:var(--mute);margin:8px 0 0}
+h2{font:600 clamp(20px,4.6vw,24px)/1.25 "Open Sans",sans-serif;margin:22px 0 14px;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;text-align:left;font:500 17px "Open Sans",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--or)}
+.opt:focus-visible,.modes button:focus-visible,.btn:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.opt kbd{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:var(--bg);font:600 13px "Open Sans",sans-serif;color:var(--mute)}
+.opt.ok{background:var(--oksoft);border-color:var(--ok)}.opt.ok kbd{background:var(--ok);color:#fff}
+.opt.ko{background:var(--kosoft);border-color:var(--ko)}.opt.ko kbd{background:var(--ko);color:#fff}
+.opt:disabled{cursor:default}
+.fb{min-height:52px;margin:14px 0 0;padding:12px 14px;border-radius:10px;font-size:16px;display:none}
+.fb.show{display:block}.fb.good{background:var(--oksoft)}.fb.bad{background:var(--kosoft)}
+.fb b{font-weight:600}
+.btn{font:600 17px "Open Sans",sans-serif;min-height:48px;padding:0 22px;border-radius:10px;border:0;background:var(--or);color:#fff;cursor:pointer;margin-top:14px}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.end{text-align:center;padding:10px 0}
+.big{font:400 clamp(64px,18vw,110px)/1 "Share Tech",sans-serif;color:var(--or)}
+.errs{list-style:none;padding:0;margin:18px 0 0;text-align:left}
+.errs li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.errs b{font:700 22px "Share Tech",sans-serif;margin-right:8px}
+details{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 16px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-bottom:14px}
+@media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols h3{font:700 18px "Share Tech",sans-serif;margin:6px 0;color:var(--or)}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 0;border-bottom:1px solid var(--line)}
+td:first-child{font:700 20px "Share Tech",sans-serif;width:2.2em}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Nomenclature <span>Hanwha</span></h1>
+<p class="sub">Les 3 premières lettres d'une caméra Wisenet, 20 questions par série.</p>
+<div class="modes" id="modes">
+<button data-m="tout" aria-pressed="true">Tout</button>
+<button data-m="gamme" aria-pressed="false">1re lettre (gamme)</button>
+<button data-m="forme" aria-pressed="false">3e lettre (forme)</button>
+</div>
+</div></header>
+<main><div class="wrap">
+<div id="app"></div>
+<details>
+<summary>Fiche de révision</summary>
+<div class="cols">
+<div><h3>1re lettre, la gamme</h3><table id="tg"></table><h3 style="margin-top:14px">2e lettre</h3><table><tr><td>N</td><td>Network (caméra IP)</td></tr></table></div>
+<div><h3>3e lettre, la forme</h3><table id="tf"></table></div>
+</div>
+</details>
+</div></main>
+<script>
+{
+const G={P:'Premium',X:'Haut de gamme',Q:'Milieu de gamme',A:'Entrée de gamme',T:'Spécifique'};
+const F={O:'Bullet',D:'Dôme',V:'Dôme vandale',M:'Multicapteur',P:'PTZ',F:'Fisheye',B:'Box'};
+const GK=Object.keys(G),FK=Object.keys(F),N=20;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opts=(c,pool)=>shuffle([c,...shuffle(pool.filter(x=>x!==c)).slice(0,3)]);
+const tail=()=>'-'+pick('6789')+pick(['01','02','03','08'])+pick('0123')+pick(['R','R','','RZ']);
+const expl=(g,f)=>`<b>${g}N${f}</b> = ${G[g]} · Network · ${F[f]}`;
+const app=document.getElementById('app');
+let st,last='';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+function combos(g,f,fmt){
+  const out=new Set([fmt(g,f)]);let guard=0;
+  while(out.size<4&&guard++<200){
+    const r=Math.random();
+    const g2=r<.4?g:pick(GK),f2=r>=.4&&r<.8?f:pick(FK);
+    out.add(fmt(g2,f2));
+  }
+  return shuffle([...out]);
+}
+function gen(mode){
+  let types=mode==='gamme'?['g','g','gr']:mode==='forme'?['f','f','fr']:['g','gr','f','fr','full','rev'];
+  let q,key,n=0;
+  do{
+    const t=Math.random()<.04&&mode==='tout'?'n':pick(types),g=pick(GK),f=pick(FK);
+    key=t+g+f;
+    const base={code:[g,'N',f],hl:[],hide:[],tail:tail(),explain:expl(g,f)};
+    if(t==='g')q={...base,hl:[0],text:'Que veut dire la 1re lettre ?',options:opts(G[g],Object.values(G)),answer:G[g]};
+    if(t==='gr')q={...base,hide:[0],text:`Quelle lettre pour une caméra ${G[g].toLowerCase()} ?`,options:opts(g,GK),answer:g};
+    if(t==='f')q={...base,hl:[2],text:'Que veut dire la 3e lettre ?',options:opts(F[f],Object.values(F)),answer:F[f]};
+    if(t==='fr')q={...base,hide:[2],text:`Quelle lettre pour une caméra ${F[f].toLowerCase()} ?`,options:opts(f,FK),answer:f};
+    if(t==='full'){const fmt=(a,b)=>`${G[a]} · ${F[b]}`;q={...base,hl:[0,2],text:'Quelle caméra est-ce ?',options:combos(g,f,fmt),answer:fmt(g,f)}}
+    if(t==='rev'){const fmt=(a,b)=>`${a}N${b}`;q={...base,hide:[0,1,2],text:`${F[f]}, ${G[g].toLowerCase()}. Quelle référence ?`,options:combos(g,f,fmt),answer:fmt(g,f)}}
+    if(t==='n')q={...base,hl:[1],text:'Que veut dire le N en 2e lettre ?',options:shuffle(['Network (caméra IP)','Night (vision de nuit)','Nouvelle génération','Normal (standard)']),answer:'Network (caméra IP)',explain:'<b>N</b> = Network, la caméra est sur IP'};
+  }while(key===last&&n++<10);
+  last=key;return q;
+}
+function start(mode){
+  st={mode,i:0,score:0,streak:0,errs:[],q:null,done:false};
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  next();
+}
+function next(){
+  if(st.i>=N)return end();
+  st.q=gen(st.mode);st.i++;st.answered=false;render();
+}
+function codeHTML(q){
+  return q.code.map((c,i)=>{
+    const h=q.hide.includes(i),l=q.hl.includes(i);
+    return `<span class="l${l?' hl':''}${h?' q':''}">${h?'?':esc(c)}</span>`;
+  }).join('')+`<span class="tail">${esc(q.tail)}</span>`;
+}
+function render(){
+  const q=st.q;
+  app.innerHTML=`
+  <div class="bar"><span>Question <b>${st.i}</b> / ${N}</span><span>Score <b>${st.score}</b>${st.streak>2?` · série de ${st.streak}`:''}</span></div>
+  <div class="prog"><i style="width:${(st.i-1)/N*100}%"></i></div>
+  <div class="label"><div class="code" aria-label="Référence">${codeHTML(q)}</div>
+  <p class="note">Chiffres et options pour l'exemple</p></div>
+  <h2>${esc(q.text)}</h2>
+  <div class="opts">${q.options.map((o,i)=>`<button class="opt" data-v="${esc(o)}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>
+  <div class="fb" id="fb" role="status"></div>
+  <button class="btn" id="nx" hidden>${st.i===N?'Voir le résultat':'Suivante'}</button>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b));
+  document.getElementById('nx').onclick=next;
+}
+function answer(btn){
+  if(st.answered)return;st.answered=true;
+  const q=st.q,v=btn.dataset.v,good=v===q.answer;
+  app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.v===q.answer)b.classList.add('ok')});
+  if(!good)btn.classList.add('ko');
+  if(good){st.score++;st.streak++}else{st.streak=0;st.errs.push(q)}
+  q.hide=[];q.hl=[0,1,2];
+  app.querySelector('.code').innerHTML=codeHTML(q);
+  const fb=document.getElementById('fb');
+  fb.className='fb show '+(good?'good':'bad');
+  fb.innerHTML=(good?'Bien vu. ':'Raté. ')+q.explain;
+  const nx=document.getElementById('nx');nx.hidden=false;nx.focus();
+  app.querySelector('.bar span:last-child').innerHTML=`Score <b>${st.score}</b>${st.streak>2?` · série de ${st.streak}`:''}`;
+}
+function end(){
+  st.done=true;
+  const k='hanwha-best-'+st.mode,best=Math.max(store.get(k)||0,st.score);store.set(k,best);
+  const msg=st.score===N?'Sans faute, tu connais ta nomenclature.':st.score>=16?'Solide, encore une ou deux séries.':st.score>=10?'Ça rentre, relance une série.':'Jette un œil à la fiche et recommence.';
+  app.innerHTML=`<div class="end">
+  <div class="big">${st.score}/${N}</div>
+  <h2>${msg}</h2>
+  <p style="color:var(--mute);margin:0">Meilleur score sur ce mode ${best}/${N}</p>
+  <button class="btn" id="again">Rejouer</button>
+  ${st.errs.length?`<ul class="errs">${st.errs.map(q=>`<li>${q.explain}</li>`).join('')}</ul>`:''}
+  </div>`;
+  document.getElementById('again').onclick=()=>start(st.mode);
+}
+document.getElementById('tg').innerHTML=GK.map(k=>`<tr><td>${k}</td><td>${G[k]}</td></tr>`).join('');
+document.getElementById('tf').innerHTML=FK.map(k=>`<tr><td>${k}</td><td>${F[k]}</td></tr>`).join('');
+document.getElementById('modes').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.m)};
+document.addEventListener('keydown',e=>{
+  if(!st||st.done)return;
+  if(!st.answered&&/^[1-4]$/.test(e.key)){const b=app.querySelectorAll('.opt')[+e.key-1];if(b)answer(b)}
+});
+start('tout');
+}
+</script>
+</body>
+</html>
